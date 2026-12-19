@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuy Tech Capítulo 4: Criptomonedas, Pagos Digitales e Ideas de Negocio</title>
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #2563eb;
+      --accent-cyan: #38bdf8;
+      --accent-green: #10b981;
+      --accent-gold: #eab308;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: auto;
+    }
+
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(51, 65, 85, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.12) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .bg-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(600px 400px at 15% 20%, rgba(37, 99, 235, 0.14), transparent 70%),
+        radial-gradient(500px 400px at 85% 85%, rgba(16, 185, 129, 0.10), transparent 70%);
+    }
+
+    /* Escalado adaptable: encaja en pantalla al 100% y respeta el zoom nativo/manual */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-width: 100%;
+      min-height: 100vh;
+      display: flex;
+      padding: 12px;
+    }
+
+    .deck-scaler {
+      position: relative;
+      margin: auto;
+      flex-shrink: 0;
+    }
+
+    .deck-container {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1280px; height: 720px;
+      background-color: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transform-origin: top left;
+    }
+
+    .slides-wrapper { flex: 1; position: relative; width: 100%; }
+
+    .slide {
+      position: absolute; inset: 0;
+      padding: 32px 52px 24px;
+      display: flex; flex-direction: column; justify-content: flex-start; gap: 16px;
+      opacity: 0; visibility: hidden;
+      transform: translateX(30px);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: translateX(0); }
+    .slide.prev { transform: translateX(-30px); }
+
+    .slide-header { display: flex; justify-content: space-between; align-items: center; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px;
+      background-color: rgba(37, 99, 235, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      font-size: 12px; font-weight: 600;
+      border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px;
+      width: fit-content;
+    }
+    .badge-green { background-color: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: var(--accent-green); }
+    .badge-gold { background-color: rgba(234, 179, 8, 0.15); border-color: rgba(234, 179, 8, 0.4); color: var(--accent-gold); }
+    .badge-purple { background-color: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.4); color: var(--accent-purple); }
+    .slide-header .badge { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); color: #ffffff; }
+
+    .slide-number { margin-left: auto; font-size: 13px; color: var(--text-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    h1 { font-size: 40px; font-weight: 800; line-height: 1.12; color: #fff; letter-spacing: -0.5px; }
+    h2 { font-size: 30px; font-weight: 750; color: var(--text-main); letter-spacing: -0.5px; line-height: 1.2; }
+    p.subtitle { font-size: 16px; color: #e2e8f0; line-height: 1.45; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .card-title { font-size: 18px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .card-desc { font-size: 14.5px; color: #cbd5e1; line-height: 1.55; }
+    .card-desc strong { color: var(--text-main); }
+    .card-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 22px;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid var(--card-border);
+    }
+    .card-kicker { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+    .highlight-box {
+      background: rgba(37, 99, 235, 0.1);
+      border-left: 4px solid var(--accent-cyan);
+      padding: 13px 18px;
+      border-radius: 0 10px 10px 0;
+      font-size: 15px; color: var(--text-main); line-height: 1.5;
+    }
+    .highlight-box.green { background: rgba(16, 185, 129, 0.08); border-left-color: var(--accent-green); }
+    .highlight-box.gold { background: rgba(234, 179, 8, 0.08); border-left-color: var(--accent-gold); }
+
+    .muted { color: var(--text-muted); }
+    .cyan { color: var(--accent-cyan); }
+    .green { color: var(--accent-green); }
+    .gold { color: var(--accent-gold); }
+    .red { color: var(--accent-red); }
+    .purple { color: var(--accent-purple); }
+
+    /* Portada */
+    .cover {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 16px; flex: 1;
+    }
+    .cover-logo {
+      width: 172px; height: 172px; border-radius: 22px; object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 18px 42px rgba(37, 99, 235, 0.32);
+    }
+    .cover-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 6px; width: 100%; max-width: 820px; text-align: left; }
+    .info-pill {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
+    }
+    .info-pill .ico { font-size: 20px; flex-shrink: 0; }
+    .info-pill small { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .info-pill strong { font-size: 13.5px; color: #fff; line-height: 1.25; }
+
+    /* Agenda */
+    .timeline { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+    .t-row {
+      display: grid; grid-template-columns: 44px 18px 1fr; align-items: center; gap: 16px;
+      padding: 15px 22px;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
+    }
+    .t-time { font-family: ui-monospace, monospace; font-size: 16px; color: var(--accent-cyan); font-weight: 700; }
+    .t-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
+    .t-title { font-size: 17px; font-weight: 650; color: #fff; }
+    .t-title span { display: block; font-size: 13.5px; font-weight: 400; color: var(--text-muted); margin-top: 3px; }
+    .t-dur { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+
+    /* Flujo dinero programable */
+    .flow { display: grid; grid-template-columns: 1fr 36px 1fr 36px 1fr 36px 1fr; align-items: stretch; gap: 0; }
+    .flow .card { gap: 10px; }
+    .flow-arrow { display: grid; place-items: center; color: var(--accent-cyan); font-size: 22px; }
+    .step-n {
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 13px; font-weight: 800; color: #070a12; background: var(--accent-cyan);
+    }
+    .mini-pill {
+      font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5;
+      background: #090d16; border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 12px; color: #cbd5e1;
+      margin-top: auto;
+    }
+    .toast { font-size: 13.5px; color: var(--accent-green); font-weight: 600; margin-top: auto; }
+
+    /* Tabla comparativa */
+    .app-mock {
+      background: #0b1220; border: 1px solid #22314d; border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column; font-size: 13.5px;
+    }
+    .app-bar { display: flex; align-items: center; gap: 6px; padding: 9px 14px; background: #0f172a; border-bottom: 1px solid #22314d; }
+    .app-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .app-bar span { margin-left: 10px; font-size: 12px; color: var(--text-muted); font-family: ui-monospace, monospace; }
+    .app-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+    .app-table { width: 100%; border-collapse: collapse; }
+    .app-table th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid #22314d; }
+    .app-table td { padding: 11px 10px; border-bottom: 1px solid rgba(34, 49, 77, 0.6); color: #e2e8f0; vertical-align: middle; }
+    .app-table tr:last-child td { border-bottom: none; }
+    .app-table td.good { color: var(--accent-green); font-weight: 650; }
+    .app-table td.old { color: var(--text-muted); }
+
+    /* Listas dentro de tarjetas */
+    .bullet-list { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .bullet-item { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; color: #cbd5e1; line-height: 1.48; }
+    .bullet-item strong { color: #fff; }
+    .bullet-item .mark { font-size: 16px; flex-shrink: 0; line-height: 1.45; width: 22px; display: inline-flex; justify-content: center; }
+    .item-logo { width: 20px; height: 20px; display: block; margin-top: 2px; object-fit: contain; }
+
+    /* Partners / Aliados */
+    .partner-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+    .partner-card.cubico { border-color: rgba(197, 164, 78, 0.42); background: linear-gradient(160deg, rgba(27, 37, 100, 0.28), rgba(15, 23, 42, 0.9)); }
+    .partner-card.factuy { border-color: rgba(16, 185, 129, 0.42); background: linear-gradient(160deg, rgba(6, 95, 70, 0.26), rgba(15, 23, 42, 0.9)); }
+    .partner-logo-wrap { height: 52px; display: flex; align-items: center; }
+    .partner-logo { height: 46px; width: auto; display: block; object-fit: contain; }
+    .partner-logo.factuy-logo { height: 46px; transform: translateY(3px); }
+    .partner-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .partner-url-box { display: flex; flex-direction: column; gap: 6px; }
+    .partner-url-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 600; }
+    .partner-url {
+      font-size: 22px; font-weight: 750; text-decoration: none; letter-spacing: -0.2px;
+      display: inline-flex; align-items: center; gap: 8px; color: #ffffff;
+    }
+    .partner-url.cubico-link,
+    .partner-url.factuy-link { color: #ffffff; }
+    .partner-hint { font-size: 13.5px; color: var(--text-muted); }
+    .partner-qr {
+      width: 136px; height: 136px; flex-shrink: 0;
+      background: #ffffff; border-radius: 12px; padding: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      display: block;
+    }
+
+    /* Tarjetas de dinámica */
+    .prompt-card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      display: flex; flex-direction: column; justify-content: center; padding: 22px 24px; gap: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .prompt-card q { font-size: 18px; color: #e2e8f0; quotes: "“" "”"; line-height: 1.5; font-weight: 500; }
+    .prompt-card .tag { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+
+    /* Speaker */
+    .speaker { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center; flex: 1; }
+    .speaker-photo {
+      width: 260px; height: 260px; border-radius: 50%; object-fit: cover;
+      border: 3px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 0 10px rgba(56, 189, 248, 0.08), 0 20px 40px rgba(0, 0, 0, 0.5);
+      background: #0f172a;
+    }
+    .fact-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .fact { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: #e2e8f0; line-height: 1.45; }
+    .fact b { color: var(--accent-cyan); }
+
+    .big-number { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+
+    /* Footer */
+    .slide-footer {
+      height: 48px; padding: 0 24px;
+      background-color: rgba(7, 10, 18, 0.8);
+      border-top: 1px solid var(--card-border);
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      z-index: 20;
+    }
+    .footer-logo { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; border: 1px solid var(--card-border); }
+    .closing-logo { width: 144px; height: 144px; border-radius: 22px; object-fit: cover; border: 1px solid var(--card-border); }
+    .footer-brand { font-size: 13px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+    .footer-right { display: flex; align-items: center; gap: 18px; }
+    .footer-partners {
+      display: flex; align-items: center; gap: 12px;
+      padding: 4px 12px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-border);
+    }
+    .footer-partner-logo { height: 21px; width: auto; display: block; object-fit: contain; }
+    .footer-partner-logo.factuy-footer { height: 19px; transform: translateY(2px); }
+    .footer-partner-sep { width: 1px; height: 16px; background: var(--card-border); }
+    .nav-controls { display: flex; gap: 10px; align-items: center; }
+    .btn-nav {
+      background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main);
+      padding: 6px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.2s ease; font-family: inherit;
+    }
+    .btn-nav:hover { background: var(--accent-blue); border-color: var(--accent-cyan); color: #fff; }
+    .btn-nav:disabled { opacity: 0.4; cursor: default; background: var(--card-bg); border-color: var(--card-border); }
+
+    .progress-bar-container { width: 100%; height: 4px; background-color: rgba(30, 41, 59, 0.5); }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan), var(--accent-green)); width: 0%; transition: width 0.3s ease; }
+
+    @media print {
+      body { overflow: visible; }
+      .bg-grid, .bg-glow, .slide-footer, .progress-bar-container { display: none; }
+      .stage { position: static; display: block; min-height: auto; padding: 0; }
+      .deck-scaler { width: auto !important; height: auto !important; margin: 0; }
+      .deck-container { position: relative; transform: none !important; height: auto; border: none; border-radius: 0; box-shadow: none; }
+      .slides-wrapper { display: block; }
+      .slide { position: relative; opacity: 1; visibility: visible; transform: none; height: 720px; page-break-after: always; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <div class="stage">
+    <div class="deck-scaler" id="deck-scaler">
+      <div class="deck-container" id="deck">
+      <div class="slides-wrapper">
+
+        <!-- 1 · PORTADA -->
+        <section class="slide active">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div class="cover">
+            <img class="cover-logo" src="recursos/logos/logo-tuytech.png" alt="Logo de Tuy Tech" onerror="this.style.display='none'">
+            <h1 style="font-size: 40px; max-width: 900px;">Criptomonedas, Pagos Digitales<br>e <span class="cyan">Ideas de Negocio</span></h1>
+            <p class="subtitle" style="font-size: 17px; max-width: 760px;">
+              Más allá del trading: entiende la <strong style="color:#fff;">tecnología detrás del dinero digital</strong> y qué negocios reales puedes crear o mejorar.
+            </p>
+          </div>
+        </section>
+
+        <!-- 2 · QUIÉN SOY -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div class="speaker">
+            <img class="speaker-photo" src="recursos/ponente/team-victor-rounded.png" alt="Víctor Aranguren">
+            <div>
+              <h1>Víctor Aranguren</h1>
+              <p class="subtitle" style="font-size: 18px;">Desarrollador autodidacta desde los 14 años y cofundador de Cubico</p>
+              <div class="fact-list">
+                <div class="fact"><span>💻</span><span>Aprendí a programar <b>solo, desde casa</b>, a mis 14 años.</span></div>
+                <div class="fact"><span>🏗️</span><span>Construyo <b>aplicaciones web y blockchain</b>, especializado en la red <b>Solana</b> y activos reales (<b>Cubico</b>).</span></div>
+                <div class="fact"><span>🤝</span><span>Creamos <b>Tuy Tech</b> para que el talento de los Valles del Tuy aprenda, conecte y cree oportunidades sin tener que mudarse.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="highlight-box green">
+            🎯 <strong>Hoy no vienes a escuchar promesas de trading:</strong> vienes a entender la tecnología del dinero digital y cómo convertirla en negocios reales.
+          </div>
+        </section>
+
+        <!-- 3 · TEMAS DE HOY -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Lo que conversaremos hoy</h2>
+            <p class="subtitle">En español sencillo, sin experiencia previa y abierto a tus preguntas en cualquier momento</p>
+          </div>
+          <div class="timeline">
+            <div class="t-row">
+              <span class="t-time">01</span>
+              <span class="t-dot"></span>
+              <div class="t-title">Cripto sin humo<span>Qué es blockchain, wallets y stablecoins (USDC/USDT) explicado en criollo</span></div>
+            </div>
+            <div class="t-row">
+              <span class="t-time" style="color: var(--accent-purple);">02</span>
+              <span class="t-dot" style="background: var(--accent-purple); box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15);"></span>
+              <div class="t-title">Dinero programable en Venezuela<span>Banca tradicional vs. pagos digitales para comercios, freelancers y empresas</span></div>
+            </div>
+            <div class="t-row">
+              <span class="t-time" style="color: var(--accent-green);">03</span>
+              <span class="t-dot" style="background: var(--accent-green); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);"></span>
+              <div class="t-title">Ideas de negocio Tech sobre Cripto<span>Escrow, pagos a proveedores, IA y activos del mundo real (RWA)</span></div>
+            </div>
+            <div class="t-row">
+              <span class="t-time" style="color: var(--accent-gold);">04</span>
+              <span class="t-dot" style="background: var(--accent-gold); box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.15);"></span>
+              <div class="t-title">Primeros pasos y proyectos reales<span>Ruta práctica, casos construidos desde aquí (Cubico y Factuy) y preguntas abiertas</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 · CRIPTO SIN HUMO -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Primero lo primero: Cripto sin humo</h2>
+            <p class="subtitle">Separar el ruido especulativo de la tecnología que sí resuelve problemas reales</p>
+          </div>
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 3px solid var(--accent-red);">
+              <span class="card-kicker red">El ruido · lo que NO es</span>
+              <div class="card-title">🚫 Lo que aleja a la gente</div>
+              <div class="bullet-list">
+                <div class="bullet-item"><span class="mark">❌</span><span><strong>"Hazte rico rápido":</strong> apostar en gráficos sin entender nada no es tecnología ni un negocio.</span></div>
+                <div class="bullet-item"><span class="mark">❌</span><span><strong>Esquemas milagrosos:</strong> grupos de señales, pirámides y promesas de ganancias fijas garantizadas.</span></div>
+                <div class="bullet-item"><span class="mark"><img class="item-logo" src="recursos/logos/logo-binance.svg" alt="Binance"></span><span><strong>"Binance es todo en blockchain":</strong> un exchange es solo una puerta de entrada; blockchain va mucho más allá de comprar y vender ahí.</span></div>
+                <div class="bullet-item"><span class="mark">❌</span><span><strong>Solo para genios:</strong> no necesitas ser experto en finanzas ni en matemáticas avanzadas para usarlo.</span></div>
+              </div>
+            </div>
+            <div class="card" style="border-top: 3px solid var(--accent-green);">
+              <span class="card-kicker green">La tecnología · lo que SÍ es</span>
+              <div class="card-title">✅ Infraestructura abierta</div>
+              <div class="bullet-list">
+                <div class="bullet-item"><span class="mark">🌐</span><span><strong>Pagos 24/7 sin fronteras:</strong> mueve valor en segundos a cualquier parte del mundo, incluso un domingo.</span></div>
+                <div class="bullet-item"><span class="mark">⚙️</span><span><strong>Dinero programable:</strong> dinero al que el software le puede poner reglas y automatizaciones.</span></div>
+                <div class="bullet-item"><span class="mark">💡</span><span><strong>Terreno fértil para negocios:</strong> herramientas nuevas para comercios, freelancers y startups.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="highlight-box">
+            💡 <strong>La idea clave:</strong> internet hizo instantáneo enviar información; blockchain hace instantáneo y programable enviar valor.
+          </div>
+        </section>
+
+        <!-- 5 · LOS 3 CONCEPTOS CLAVE -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Las 3 piezas que debes conocer (en criollo)</h2>
+            <p class="subtitle">Sin palabras raras: explicadas con ejemplos de todos los días</p>
+          </div>
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 3px solid var(--accent-cyan);">
+              <span class="card-kicker cyan">Blockchain · el libro público</span>
+              <div class="card-title">⛓️ Registro que nadie borra</div>
+              <p class="card-desc">Es como un <strong>cuaderno contable compartido</strong> entre miles de computadoras al mismo tiempo.</p>
+              <p class="card-desc">Cada transferencia queda verificada y nadie puede tachar una página ni inventar un comprobante falso.</p>
+            </div>
+            <div class="card" style="border-top: 3px solid var(--accent-green);">
+              <span class="card-kicker green">Wallet · tu billetera digital</span>
+              <div class="card-title">🔐 Custodia vs. Autocustodia</div>
+              <p class="card-desc"><strong>Custodia</strong> (Binance, El Dorado): una empresa guarda tus fondos, como un banco.</p>
+              <p class="card-desc"><strong>Autocustodia</strong> (MetaMask, Solflare, etc.): tú guardas la llave secreta; nadie te puede bloquear la cuenta.</p>
+            </div>
+            <div class="card" style="border-top: 3px solid var(--accent-gold);">
+              <span class="card-kicker gold">Stablecoins · dólares digitales</span>
+              <div class="card-title">💵 USDC y USDT</div>
+              <p class="card-desc">Criptomonedas diseñadas para valer siempre <strong>1 dólar estadounidense</strong>.</p>
+              <p class="card-desc">Te dan toda la velocidad y apertura de blockchain, <strong>sin la montaña rusa</strong> de precios de otras monedas.</p>
+            </div>
+          </div>
+          <div class="highlight-box green">
+            ⚡ <strong>Dato real:</strong> en redes modernas como Solana, enviar $100 a cualquier país tarda menos de 1 segundo y cuesta menos de $0.001.
+          </div>
+        </section>
+
+        <!-- 6 · POR QUÉ ES DINERO PROGRAMABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>¿Qué hace que este dinero sea "programable"?</h2>
+            <p class="subtitle">Un pago deja de ser solo una transferencia: dispara reglas automáticas en tu negocio</p>
+          </div>
+          <div class="flow" style="flex: 1;">
+            <div class="card">
+              <span class="step-n">1</span>
+              <div class="card-title">📲 Cliente paga</div>
+              <p class="card-desc">Escanea un QR o paga en USDC desde su teléfono en segundos.</p>
+            </div>
+            <div class="flow-arrow">➜</div>
+            <div class="card">
+              <span class="step-n" style="background: var(--accent-purple);">2</span>
+              <div class="card-title">📜 Regla automática</div>
+              <p class="card-desc">El software verifica el pago directo en la red, sin esperar correos ni revisar capturas de pantalla.</p>
+              <p class="card-desc"><strong>Cero comprobantes falsos.</strong></p>
+            </div>
+            <div class="flow-arrow">➜</div>
+            <div class="card">
+              <span class="step-n" style="background: var(--accent-gold);">3</span>
+              <div class="card-title">⚙️ Acción al vuelo</div>
+              <p class="card-desc">El código puede dividir porcentajes (comercio, proveedor, comisión) o activar un servicio al instante.</p>
+              <p class="card-desc">Todo ocurre <strong>sin intermediarios</strong>.</p>
+            </div>
+            <div class="flow-arrow">➜</div>
+            <div class="card">
+              <span class="step-n" style="background: var(--accent-green);">4</span>
+              <div class="card-title">✅ Cierre limpio</div>
+              <p class="card-desc">Se guarda el recibo verificable, se actualiza la caja y el saldo queda listo para usar de inmediato.</p>
+              <p class="toast">✔ Pago confirmado y conciliado</p>
+            </div>
+          </div>
+          <div class="highlight-box gold">
+            🧠 <strong>La diferencia clave:</strong> con la banca tradicional solo transfieres; con dinero programable automatizas cómo fluye tu negocio.
+          </div>
+        </section>
+
+        <!-- 7 · REALIDAD EN VENEZUELA -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Por qué esto importa tanto hoy en Venezuela</h2>
+            <p class="subtitle">No es una moda lejana: es infraestructura práctica que resuelve problemas diarios</p>
+          </div>
+          <div class="grid-2" style="grid-template-columns: 1.15fr 0.85fr; flex: 1;">
+            <div class="app-mock">
+              <div class="app-bar">
+                <i style="background:#ef4444"></i><i style="background:#eab308"></i><i style="background:#10b981"></i>
+                <span>comparativa · rieles de pago</span>
+              </div>
+              <div class="app-body">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Aspecto</th>
+                      <th>Banca tradicional</th>
+                      <th>Dinero programable</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Horario</strong></td>
+                      <td class="old">Lun–Vie / días hábiles</td>
+                      <td class="good">24/7 todos los días</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Velocidad</strong></td>
+                      <td class="old">1 a 5 días (internacional)</td>
+                      <td class="good">Segundos</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Comisión</strong></td>
+                      <td class="old">3% a 8% + intermediarios</td>
+                      <td class="good">Céntimos (&lt; $0.01)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Acceso global</strong></td>
+                      <td class="old">Bloqueos y requisitos</td>
+                      <td class="good">Abierto desde tu teléfono</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Integración</strong></td>
+                      <td class="old">Cerrada / APIs costosas</td>
+                      <td class="good">Abierta a cualquier dev</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="card" style="padding: 16px 20px; gap: 6px; border-left: 3px solid var(--accent-cyan);">
+                <span class="card-kicker cyan">Freelancers y remoto</span>
+                <div class="card-title" style="font-size: 17px;">💼 Cobrar al mundo desde casa</div>
+                <p class="card-desc">Recibe pagos de clientes en EE.UU., Europa o Latam sin perder parte de tu esfuerzo en comisiones.</p>
+              </div>
+              <div class="card" style="padding: 16px 20px; gap: 6px; border-left: 3px solid var(--accent-green);">
+                <span class="card-kicker green">Comercios locales</span>
+                <div class="card-title" style="font-size: 17px;">🏪 Cobros claros y sin vuelto</div>
+                <p class="card-desc">Acepta dólares digitales exactos al céntimo, sin depender de billetes deteriorados ni efectivo.</p>
+              </div>
+              <div class="card" style="padding: 16px 20px; gap: 6px; border-left: 3px solid var(--accent-gold);">
+                <span class="card-kicker gold">Emprendedores tech</span>
+                <div class="card-title" style="font-size: 17px;">🚀 Construir sin pedir permiso</div>
+                <p class="card-desc">Cualquier equipo pequeño puede crear servicios financieros modernos sobre rieles abiertos.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8 · IDEAS DE NEGOCIO (GLOBAL Y STARTUPS) -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Ideas de negocio Tech: Escala global</h2>
+            <p class="subtitle">Modelos que puedes diseñar y lanzar hacia toda Latinoamérica</p>
+          </div>
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="flex-direction: row; gap: 16px; align-items: flex-start;">
+              <div class="card-icon" style="flex-shrink: 0;">🛡️</div>
+              <div style="display:flex; flex-direction: column; gap: 6px;">
+                <div class="card-title">Escrow (Garantía) para freelancers</div>
+                <p class="card-desc">El cliente deposita el pago en un <strong>contrato seguro</strong> y se libera al aprobar la entrega. Protege tanto al profesional como a quien contrata.</p>
+              </div>
+            </div>
+            <div class="card" style="flex-direction: row; gap: 16px; align-items: flex-start;">
+              <div class="card-icon" style="flex-shrink: 0;">💸</div>
+              <div style="display:flex; flex-direction: column; gap: 6px;">
+                <div class="card-title">Pagos a proveedores y nichos</div>
+                <p class="card-desc">Soluciones especializadas para importadores, agencias remotas o equipos distribuidos que necesitan <strong>liquidar pagos en minutos</strong> con trazabilidad.</p>
+              </div>
+            </div>
+            <div class="card" style="flex-direction: row; gap: 16px; align-items: flex-start;">
+              <div class="card-icon" style="flex-shrink: 0;">🏢</div>
+              <div style="display:flex; flex-direction: column; gap: 6px;">
+                <div class="card-title">Activos del Mundo Real (RWA)</div>
+                <p class="card-desc">Llevar bienes reales (inmuebles, facturas o proyectos productivos) a formato digital fraccionado. <strong>Ejemplo real:</strong> lo que construimos en <strong>Cubico</strong> sobre Solana.</p>
+              </div>
+            </div>
+            <div class="card" style="flex-direction: row; gap: 16px; align-items: flex-start;">
+              <div class="card-icon" style="flex-shrink: 0;">⚡</div>
+              <div style="display:flex; flex-direction: column; gap: 6px;">
+                <div class="card-title">IA + Pagos automáticos</div>
+                <p class="card-desc">El cruce con mayor proyección hoy: agentes de Inteligencia Artificial que <strong>atienden, cotizan y cobran micro-pagos</strong> de forma autónoma.</p>
+              </div>
+            </div>
+          </div>
+          <div class="highlight-box green">
+            🚀 <strong>El nuevo techo:</strong> con blockchain + IA, un equipo pequeño de 2 o 3 personas puede competir en mercados globales.
+          </div>
+        </section>
+
+        <!-- 10 · RUTA PRÁCTICA -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Cómo dar tus primeros pasos desde hoy</h2>
+            <p class="subtitle">Una ruta aterrizada tanto si tienes un negocio como si quieres aprender a crear tecnología</p>
+          </div>
+          <div class="grid-4" style="flex: 1;">
+            <div class="card">
+              <span class="big-number cyan">01</span>
+              <div class="card-title">Prueba en pequeño</div>
+              <p class="card-desc">Crea una wallet propia, mueve un monto mínimo en stablecoins y <strong>entiende cómo se siente</strong> usarlo de verdad.</p>
+            </div>
+            <div class="card">
+              <span class="big-number cyan">02</span>
+              <div class="card-title">Busca un dolor real</div>
+              <p class="card-desc">No empieces por "crear una moneda". Pregúntate: <strong>¿dónde pierde tiempo o dinero</strong> la gente al cobrar o pagar?</p>
+            </div>
+            <div class="card">
+              <span class="big-number cyan">03</span>
+              <div class="card-title">Valida antes de crear</div>
+              <p class="card-desc">Habla con 10 comercios o clientes potenciales. Si nadie pagaría por tu solución, <strong>ajusta la idea temprano</strong>.</p>
+            </div>
+            <div class="card">
+              <span class="big-number cyan">04</span>
+              <div class="card-title">Arma equipo local</div>
+              <p class="card-desc">Una persona de negocio + alguien que programe + buen diseño = <strong>producto real</strong>. Aquí mismo puede estar tu socio.</p>
+            </div>
+          </div>
+          <div class="highlight-box gold">
+            🔐 <strong>Regla de oro de seguridad:</strong> nunca compartas tu frase semilla (12/24 palabras) con nadie y desconfía siempre de rendimientos "garantizados".
+          </div>
+        </section>
+
+        <!-- 10 · PARTNERS Y PROYECTOS ALIADOS -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div>
+            <h2>Nuestros aliados</h2>
+            <p class="subtitle">Productos reales construidos con tecnología desde Venezuela para impulsar negocios e inversión</p>
+          </div>
+          <div class="grid-2" style="flex: 1;">
+            <div class="partner-card cubico">
+              <div class="partner-logo-wrap">
+                <img class="partner-logo" src="recursos/logos/logo-cubico.png" alt="Cubico">
+              </div>
+              <span class="card-kicker gold">Patrocinador oficial · Inversión en inmuebles</span>
+              <p class="card-desc" style="font-size: 16.5px; line-height: 1.62;">
+                Plataforma en desarrollo para tokenización e inversión inmobiliaria en Venezuela sobre <strong>Solana</strong>. Próximamente se podrá invertir de forma fraccionada desde <strong>100 USDC</strong> y recibir la parte proporcional de lo que genere el inmueble.
+              </p>
+              <div class="partner-footer">
+                <div class="partner-url-box">
+                  <span class="partner-url-label">Sitio web oficial</span>
+                  <a class="partner-url cubico-link" href="https://cubico.fi" target="_blank" rel="noopener">🌐 cubico.fi</a>
+                  <span class="partner-hint">Escanea el QR o entra desde tu navegador</span>
+                </div>
+                <img class="partner-qr" src="recursos/qr/qr-cubico.svg" alt="Código QR a cubico.fi">
+              </div>
+            </div>
+
+            <div class="partner-card factuy">
+              <div class="partner-logo-wrap">
+                <img class="partner-logo factuy-logo" src="recursos/logos/logo-factuy.svg" alt="Factuy">
+              </div>
+              <span class="card-kicker green">Aliado · Gestión para comercios</span>
+              <p class="card-desc" style="font-size: 16.5px; line-height: 1.62;">
+                Software para bodegas, tiendas y emprendedores que reemplaza el cuadernito: <strong>ventas, inventario, fiados, tasa BCV automática</strong> y notas de entrega listas por WhatsApp.
+              </p>
+              <div class="partner-footer">
+                <div class="partner-url-box">
+                  <span class="partner-url-label">Sitio web oficial</span>
+                  <a class="partner-url factuy-link" href="https://factuy.com" target="_blank" rel="noopener">🌐 factuy.com</a>
+                  <span class="partner-hint">Escanea el QR y pruébalo 14 días gratis</span>
+                </div>
+                <img class="partner-qr" src="recursos/qr/qr-factuy.svg" alt="Código QR a factuy.com">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11 · CIERRE -->
+        <section class="slide">
+          <div class="slide-header">
+            <span class="slide-number"></span>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px;">
+            <img class="closing-logo" src="recursos/logos/logo-tuytech.png" alt="Logo de Tuy Tech" onerror="this.style.display='none'">
+            <h1 style="font-size: 36px;">¡Gracias por ser parte de <span class="cyan">Tuy Tech</span>! 🚀</h1>
+            <p class="subtitle" style="font-size: 17px; max-width: 780px;">
+              El talento no necesita mudarse para brillar. Desde los Valles del Tuy estamos formando a la nueva generación de creadores de tecnología.
+            </p>
+            <div class="card" style="flex-direction: row; align-items: center; gap: 22px; margin-top: 4px; padding: 14px 26px 14px 14px; text-align: left;">
+              <img src="recursos/qr/qr-linktree.svg" alt="Código QR a linktr.ee/tuytech" style="width: 120px; height: 120px; background: #fff; border-radius: 10px; padding: 6px;">
+              <div style="display: flex; flex-direction: column; gap: 5px;">
+                <strong style="font-size: 18px; color: #fff;">📱 Síguenos y conéctate</strong>
+                <span class="card-desc">Escanea el código o entra a nuestra web oficial</span>
+                <div style="display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px;">
+                  <span class="cyan">tuytech.org</span>
+                  <span class="muted">·</span>
+                  <span class="cyan">linktr.ee/tuytech</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+              <span class="muted" style="font-size: 12.5px; text-transform: uppercase; letter-spacing: 1px;">Aliados oficiales</span>
+              <div style="display: flex; align-items: center; gap: 24px;">
+                <img src="recursos/logos/logo-cubico.png" alt="Cubico" style="height: 34px; width: auto;">
+                <span style="width: 1px; height: 22px; background: var(--card-border);"></span>
+                <img src="recursos/logos/logo-factuy.svg" alt="Factuy" style="height: 30px; width: auto; transform: translateY(3px);">
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <img class="footer-logo" src="recursos/logos/logo-tuytech.png" alt="" onerror="this.style.display='none'">
+          <span>Tuy Tech</span>
+          <span style="color: var(--card-border);">|</span>
+          <span style="color: var(--accent-cyan);">Capítulo 4 · Criptomonedas, Pagos Digitales e Ideas de Negocio</span>
+        </div>
+        <div class="footer-right">
+          <div class="footer-partners" aria-label="Aliados: Cubico y Factuy">
+            <img class="footer-partner-logo" src="recursos/logos/logo-cubico.png" alt="Cubico">
+            <span class="footer-partner-sep"></span>
+            <img class="footer-partner-logo factuy-footer" src="recursos/logos/logo-factuy.svg" alt="Factuy">
+          </div>
+          <div class="nav-controls">
+            <button class="btn-nav" id="btn-prev">← Anterior</button>
+            <button class="btn-nav" id="btn-next">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const deck = document.getElementById('deck');
+    const deckScaler = document.getElementById('deck-scaler');
+    const slides = document.querySelectorAll('.slide');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const progressBar = document.getElementById('progress-bar');
+    const total = slides.length;
+    const pad = (n) => String(n).padStart(2, '0');
+
+    slides.forEach((s, i) => {
+      const num = s.querySelector('.slide-number');
+      if (num) num.textContent = `${pad(i + 1)} / ${pad(total)}`;
+    });
+
+    const fromHash = parseInt(location.hash.replace('#', ''), 10);
+    let current = Number.isInteger(fromHash) && fromHash >= 1 && fromHash <= total ? fromHash - 1 : 0;
+
+    function render() {
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === current);
+        s.classList.toggle('prev', i < current);
+      });
+      progressBar.style.width = ((current + 1) / total) * 100 + '%';
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === total - 1;
+      history.replaceState(null, '', '#' + (current + 1));
+    }
+
+    function go(delta) {
+      const next = Math.min(total - 1, Math.max(0, current + delta));
+      if (next !== current) { current = next; render(); }
+    }
+
+    let baseDpr = window.devicePixelRatio || 1;
+    let userZoom = 1;
+
+    function fit() {
+      const dpr = window.devicePixelRatio || 1;
+      const browserZoom = dpr / baseDpr;
+      const unzoomedW = window.innerWidth * browserZoom;
+      const unzoomedH = window.innerHeight * browserZoom;
+      const fitScale = Math.min(((unzoomedW - 24) * 0.98) / 1280, ((unzoomedH - 24) * 0.96) / 720);
+      const scale = Math.max(0.25, fitScale * userZoom);
+
+      deck.style.transform = `scale(${scale})`;
+      deckScaler.style.width = `${1280 * scale}px`;
+      deckScaler.style.height = `${720 * scale}px`;
+    }
+
+    function setZoom(nextZoom) {
+      userZoom = Math.min(3, Math.max(0.5, Math.round(nextZoom * 100) / 100));
+      fit();
+    }
+
+    btnNext.addEventListener('click', () => go(1));
+    btnPrev.addEventListener('click', () => go(-1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+      else if (e.key === 'Home') { current = 0; render(); }
+      else if (e.key === 'End') { current = total - 1; render(); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(userZoom + 0.1); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); setZoom(userZoom - 0.1); }
+      else if (e.key === '0') { e.preventDefault(); baseDpr = window.devicePixelRatio || 1; setZoom(1); }
+      else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+    });
+
+    let touchX = null;
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { touchX = null; return; }
+      if (window.visualViewport && window.visualViewport.scale > 1.05) { touchX = null; return; }
+      touchX = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (touchX === null || e.touches.length > 0) { touchX = null; return; }
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      touchX = null;
+    });
+
+    window.addEventListener('resize', fit);
+    fit();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Solo versionar la presentación web y sus recursos (ignorar flyers, copys y archivo de eventos previos)
+*
+!.gitignore
+!vercel.json
+!Presentacion_Evento_4.html
+!recursos/
+!recursos/logos/
+!recursos/logos/logo-binance.svg
+!recursos/logos/logo-cubico.png
+!recursos/logos/logo-factuy.svg
+!recursos/logos/logo-tuytech.png
+!recursos/ponente/
+!recursos/ponente/team-victor-rounded.png
+!recursos/qr/
+!recursos/qr/qr-cubico.svg
+!recursos/qr/qr-factuy.svg
+!recursos/qr/qr-linktree.svg
